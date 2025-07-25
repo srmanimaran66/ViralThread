@@ -1,0 +1,228 @@
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import ThreadComposer from "@/components/thread/thread-composer";
+import PreviewPanel from "@/components/thread/preview-panel";
+import AiGenerator from "@/components/thread/ai-generator";
+import ScheduleModal from "@/components/modals/schedule-modal";
+import { Button } from "@/components/ui/button";
+import { Save, Clock, Send } from "lucide-react";
+import type { ThreadWithTweets, InsertThread, InsertTweet } from "@shared/schema";
+
+export default function Compose() {
+  const [tweets, setTweets] = useState<Array<{ id: string; content: string; position: number; characterCount: number }>>([
+    { id: "temp-1", content: "", position: 0, characterCount: 0 }
+  ]);
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const createThreadMutation = useMutation({
+    mutationFn: async (threadData: InsertThread) => {
+      const response = await apiRequest("POST", "/api/threads", threadData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/threads"] });
+      toast({
+        title: "Success",
+        description: "Thread saved successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createTweetMutation = useMutation({
+    mutationFn: async (tweetData: InsertTweet) => {
+      const response = await apiRequest("POST", "/api/tweets", tweetData);
+      return response.json();
+    },
+  });
+
+  const generateThreadMutation = useMutation({
+    mutationFn: async (prompt: string) => {
+      const response = await apiRequest("POST", "/api/threads/generate", { prompt });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      const generatedTweets = data.tweets.map((tweet: any, index: number) => ({
+        id: `generated-${index}`,
+        content: tweet.content,
+        position: index,
+        characterCount: tweet.content.length,
+      }));
+      setTweets(generatedTweets);
+      toast({
+        title: "Success",
+        description: "Thread generated successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSaveDraft = async () => {
+    try {
+      const threadData: InsertThread = {
+        userId: "default-user",
+        title: tweets[0]?.content.slice(0, 50) || "Untitled Thread",
+        status: "draft",
+        scheduledAt: null,
+        publishedAt: null,
+      };
+
+      const thread = await createThreadMutation.mutateAsync(threadData);
+
+      // Save tweets
+      for (const tweet of tweets) {
+        if (tweet.content.trim()) {
+          await createTweetMutation.mutateAsync({
+            threadId: thread.id,
+            content: tweet.content,
+            position: tweet.position,
+            characterCount: tweet.characterCount,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error saving draft:", error);
+    }
+  };
+
+  const handleSchedule = async (scheduledAt: Date) => {
+    try {
+      const threadData: InsertThread = {
+        userId: "default-user",
+        title: tweets[0]?.content.slice(0, 50) || "Untitled Thread",
+        status: "scheduled",
+        scheduledAt,
+        publishedAt: null,
+      };
+
+      const thread = await createThreadMutation.mutateAsync(threadData);
+
+      for (const tweet of tweets) {
+        if (tweet.content.trim()) {
+          await createTweetMutation.mutateAsync({
+            threadId: thread.id,
+            content: tweet.content,
+            position: tweet.position,
+            characterCount: tweet.characterCount,
+          });
+        }
+      }
+
+      setIsScheduleModalOpen(false);
+    } catch (error) {
+      console.error("Error scheduling thread:", error);
+    }
+  };
+
+  const handlePublishNow = async () => {
+    try {
+      const threadData: InsertThread = {
+        userId: "default-user",
+        title: tweets[0]?.content.slice(0, 50) || "Untitled Thread",
+        status: "published",
+        scheduledAt: null,
+        publishedAt: new Date(),
+      };
+
+      const thread = await createThreadMutation.mutateAsync(threadData);
+
+      for (const tweet of tweets) {
+        if (tweet.content.trim()) {
+          await createTweetMutation.mutateAsync({
+            threadId: thread.id,
+            content: tweet.content,
+            position: tweet.position,
+            characterCount: tweet.characterCount,
+          });
+        }
+      }
+
+      toast({
+        title: "Success",
+        description: "Thread published successfully",
+      });
+    } catch (error) {
+      console.error("Error publishing thread:", error);
+    }
+  };
+
+  return (
+    <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex flex-col">
+        {/* Header */}
+        <div className="border-b border-twitter-extra-light px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-twitter-dark">Compose Thread</h2>
+              <p className="text-twitter-gray">Create engaging Twitter threads with AI assistance</p>
+            </div>
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="outline"
+                onClick={handleSaveDraft}
+                disabled={createThreadMutation.isPending}
+                className="border-twitter-extra-light text-twitter-gray hover:bg-twitter-background"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                Save Draft
+              </Button>
+              <Button
+                onClick={() => setIsScheduleModalOpen(true)}
+                className="bg-twitter-blue hover:bg-blue-600 text-white"
+              >
+                <Clock className="w-4 h-4 mr-2" />
+                Schedule
+              </Button>
+              <Button
+                onClick={handlePublishNow}
+                disabled={createThreadMutation.isPending}
+                className="bg-twitter-blue hover:bg-blue-600 text-white font-medium"
+              >
+                <Send className="w-4 h-4 mr-2" />
+                Publish Now
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* AI Generation Section */}
+        <AiGenerator
+          onGenerate={(prompt) => generateThreadMutation.mutate(prompt)}
+          isGenerating={generateThreadMutation.isPending}
+        />
+
+        {/* Thread Composer */}
+        <ThreadComposer
+          tweets={tweets}
+          onTweetsChange={setTweets}
+        />
+      </div>
+
+      {/* Preview Panel */}
+      <PreviewPanel tweets={tweets} />
+
+      {/* Schedule Modal */}
+      <ScheduleModal
+        isOpen={isScheduleModalOpen}
+        onClose={() => setIsScheduleModalOpen(false)}
+        onSchedule={handleSchedule}
+      />
+    </div>
+  );
+}

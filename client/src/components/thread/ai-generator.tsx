@@ -1,0 +1,48 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sparkles, Loader2 } from "lucide-react";
+
+interface AiGeneratorProps {
+  onGenerate: (prompt: string) => void;
+  isGenerating: boolean;
+}
+
+export default function AiGenerator({ onGenerate, isGenerating }: AiGeneratorProps) {
+  const [prompt, setPrompt] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (prompt.trim() && !isGenerating) {
+      onGenerate(prompt.trim());
+    }
+  };
+
+  return (
+    <div className="border-b border-twitter-extra-light px-6 py-4 bg-twitter-background bg-opacity-50">
+      <form onSubmit={handleSubmit} className="flex items-center space-x-3">
+        <div className="flex-1">
+          <Input
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="Describe your thread topic (e.g., 'Tips for remote work productivity')"
+            className="border-twitter-extra-light focus:ring-twitter-blue focus:border-twitter-blue"
+            disabled={isGenerating}
+          />
+        </div>
+        <Button
+          type="submit"
+          disabled={!prompt.trim() || isGenerating}
+          className="bg-gradient-to-r from-purple-500 to-twitter-blue hover:from-purple-600 hover:to-blue-600 text-white font-medium"
+        >
+          {isGenerating ? (
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          ) : (
+            <Sparkles className="w-4 h-4 mr-2" />
+          )}
+          {isGenerating ? "Generating..." : "Generate with AI"}
+        </Button>
+      </form>
+    </div>
+  );
+}

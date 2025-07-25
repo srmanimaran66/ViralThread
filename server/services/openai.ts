@@ -1,0 +1,72 @@
+import OpenAI from "openai";
+
+// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+const openai = new OpenAI({ 
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key"
+});
+
+export interface GeneratedThread {
+  tweets: Array<{
+    content: string;
+    position: number;
+  }>;
+}
+
+export async function generateThreadWithAI(prompt: string): Promise<GeneratedThread> {
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are an expert Twitter thread creator. Generate engaging, well-structured Twitter threads based on the user's prompt. 
+
+Rules:
+- Each tweet should be under 280 characters
+- Create 3-7 tweets per thread
+- First tweet should be a hook that grabs attention
+- Use emojis and formatting to make tweets engaging
+- Include thread numbering (1/, 2/, etc.) starting from the second tweet
+- Make sure the thread flows logically
+- End with a call-to-action or summary
+
+Respond with JSON in this exact format:
+{
+  "tweets": [
+    {
+      "content": "First tweet content (hook)",
+      "position": 0
+    },
+    {
+      "content": "1/ Second tweet content",
+      "position": 1
+    }
+  ]
+}`
+        },
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      response_format: { type: "json_object" },
+    });
+
+    const result = JSON.parse(response.choices[0].message.content || "{}");
+    
+    if (!result.tweets || !Array.isArray(result.tweets)) {
+      throw new Error("Invalid response format from OpenAI");
+    }
+
+    // Validate and sanitize the response
+    const tweets = result.tweets.map((tweet: any, index: number) => ({
+      content: String(tweet.content || "").slice(0, 280), // Ensure character limit
+      position: index,
+    }));
+
+    return { tweets };
+  } catch (error) {
+    console.error("OpenAI API error:", error);
+    throw new Error("Failed to generate thread with AI: " + (error as Error).message);
+  }
+}
