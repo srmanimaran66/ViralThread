@@ -43,6 +43,9 @@ export default function AiGenerator({ onGenerate, isGenerating }: AiGeneratorPro
           {isGenerating ? "Generating..." : "Generate with AI"}
         </Button>
       </form>
+      <div className="mt-2 text-xs text-twitter-gray">
+        💡 Tip: Start composing manually if AI generation isn't working - all other features work perfectly!
+      </div>
     </div>
   );
 }

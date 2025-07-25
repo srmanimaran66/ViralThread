@@ -2,7 +2,7 @@ import OpenAI from "openai";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key"
+  apiKey: process.env.OPENAI_API_KEY
 });
 
 export interface GeneratedThread {
@@ -14,6 +14,14 @@ export interface GeneratedThread {
 
 export async function generateThreadWithAI(prompt: string): Promise<GeneratedThread> {
   try {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error("OpenAI API key is not configured. Please add your OPENAI_API_KEY to the environment variables.");
+    }
+    
+    if (!process.env.OPENAI_API_KEY.startsWith('sk-')) {
+      throw new Error("Invalid OpenAI API key format. The key should start with 'sk-'.");
+    }
+
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
@@ -67,6 +75,12 @@ Respond with JSON in this exact format:
     return { tweets };
   } catch (error) {
     console.error("OpenAI API error:", error);
+    
+    // Check if it's an authentication error and provide helpful guidance
+    if ((error as any)?.status === 401) {
+      throw new Error("The OpenAI API key is invalid or expired. Please check your API key at https://platform.openai.com/api-keys and ensure your account has sufficient credits.");
+    }
+    
     throw new Error("Failed to generate thread with AI: " + (error as Error).message);
   }
 }

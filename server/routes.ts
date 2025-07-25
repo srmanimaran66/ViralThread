@@ -63,10 +63,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create thread
   app.post("/api/threads", async (req, res) => {
     try {
-      const threadData = insertThreadSchema.parse({
-        ...req.body,
-        userId: "default-user"
-      });
+      const bodyData = { ...req.body, userId: "default-user" };
+      
+      // Convert string dates to Date objects if needed
+      if (bodyData.scheduledAt && typeof bodyData.scheduledAt === 'string') {
+        bodyData.scheduledAt = new Date(bodyData.scheduledAt);
+      }
+      if (bodyData.publishedAt && typeof bodyData.publishedAt === 'string') {
+        bodyData.publishedAt = new Date(bodyData.publishedAt);
+      }
+      
+      const threadData = insertThreadSchema.parse(bodyData);
       const thread = await storage.createThread(threadData);
       res.json(thread);
     } catch (error) {
