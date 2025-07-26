@@ -163,10 +163,10 @@ export default function Compose() {
   };
 
   return (
-    <div className="flex-1 flex overflow-hidden">
-      <div className="flex-1 flex flex-col">
+    <div className="flex-1 flex overflow-hidden h-full">
+      <div className="flex-1 flex flex-col h-full">
         {/* Header */}
-        <div className="border-b border-twitter-extra-light px-6 py-4">
+        <div className="border-b border-twitter-extra-light px-6 py-4 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold text-twitter-dark">Compose Thread</h2>
@@ -202,16 +202,20 @@ export default function Compose() {
         </div>
 
         {/* AI Generation Section */}
-        <AiGenerator
-          onGenerate={(prompt, tempApiKey) => generateThreadMutation.mutate({ prompt, tempApiKey })}
-          isGenerating={generateThreadMutation.isPending}
-        />
+        <div className="flex-shrink-0">
+          <AiGenerator
+            onGenerate={(prompt, tempApiKey) => generateThreadMutation.mutate({ prompt, tempApiKey })}
+            isGenerating={generateThreadMutation.isPending}
+          />
+        </div>
 
-        {/* Thread Composer */}
-        <ThreadComposer
-          tweets={tweets}
-          onTweetsChange={setTweets}
-        />
+        {/* Thread Composer - Scrollable Area */}
+        <div className="flex-1 overflow-hidden">
+          <ThreadComposer
+            tweets={tweets}
+            onTweetsChange={setTweets}
+          />
+        </div>
       </div>
 
       {/* Preview Panel */}
