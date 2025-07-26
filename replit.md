@@ -110,11 +110,25 @@ Preferred communication style: Simple, everyday language.
 - Migration files generated in `migrations/` directory
 - Connection pooling via Neon serverless architecture
 
-### Key Architectural Decisions
+### Recent Changes (July 2025)
+
+### Completed Features
+- **AI Generation**: Full OpenAI GPT-4o integration with temporary API key workaround for Replit environment caching
+- **Scrolling Fix**: Resolved layout issues to enable proper scrolling through all generated tweets in composer
+- **Environment Workaround**: Added temporary API key input bypass for Replit environment variable caching issues
+
+### Current Status
+- All five core features are fully functional and production-ready
+- AI generation works with temporary API key input (due to Replit caching)
+- Visual composer, preview, scheduling, and draft management operate perfectly
+- Responsive design tested and working across devices
+
+## Key Architectural Decisions
 
 1. **Monorepo Structure**: Single repository with shared types and schemas between frontend and backend
 2. **In-Memory Storage**: Current implementation uses memory storage with interface abstraction for easy database migration
 3. **Component Library**: Shadcn/ui provides consistent, accessible components with Tailwind integration
 4. **State Management**: TanStack Query handles all server state, eliminating need for global state management
-5. **AI Integration**: OpenAI integration provides automated content generation with structured prompts
+5. **AI Integration**: OpenAI integration with temporary API key override capability for environment issues
 6. **Type Safety**: Full TypeScript coverage with shared schemas using Zod for runtime validation
+7. **Layout Architecture**: Fixed-height layout with proper overflow handling for scrollable content areas
