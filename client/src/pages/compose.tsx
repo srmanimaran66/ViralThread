@@ -5,6 +5,8 @@ import { useToast } from "@/hooks/use-toast";
 import ThreadComposer from "@/components/thread/thread-composer";
 import PreviewPanel from "@/components/thread/preview-panel";
 import AiGenerator from "@/components/thread/ai-generator";
+import HookGenerator from "@/components/thread/hook-generator";
+import ViralInsights from "@/components/thread/viral-insights";
 import ScheduleModal from "@/components/modals/schedule-modal";
 import { Button } from "@/components/ui/button";
 import { Save, Clock, Send } from "lucide-react";
@@ -15,6 +17,7 @@ export default function Compose() {
     { id: "temp-1", content: "", position: 0, characterCount: 0 }
   ]);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [showViralTools, setShowViralTools] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -162,6 +165,31 @@ export default function Compose() {
     }
   };
 
+  const handleHookGenerated = (hook: string) => {
+    const updatedTweets = [...tweets];
+    if (updatedTweets[0]) {
+      updatedTweets[0] = {
+        ...updatedTweets[0],
+        content: hook,
+        characterCount: hook.length
+      };
+      setTweets(updatedTweets);
+    }
+  };
+
+  const handleCtaGenerated = (cta: string) => {
+    const lastTweetIndex = tweets.length - 1;
+    const updatedTweets = [...tweets];
+    if (updatedTweets[lastTweetIndex]) {
+      updatedTweets[lastTweetIndex] = {
+        ...updatedTweets[lastTweetIndex],
+        content: cta,
+        characterCount: cta.length
+      };
+      setTweets(updatedTweets);
+    }
+  };
+
   return (
     <div className="flex-1 flex overflow-hidden h-full">
       <div className="flex-1 flex flex-col h-full">
@@ -170,9 +198,16 @@ export default function Compose() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold text-twitter-dark">Compose Thread</h2>
-              <p className="text-twitter-gray">Create engaging Twitter threads with AI assistance</p>
+              <p className="text-twitter-gray">Create viral Twitter threads with AI assistance</p>
             </div>
             <div className="flex items-center space-x-3">
+              <Button
+                variant="outline"
+                onClick={() => setShowViralTools(!showViralTools)}
+                className="border-twitter-extra-light text-twitter-gray hover:bg-twitter-background"
+              >
+                🔥 Viral Tools
+              </Button>
               <Button
                 variant="outline"
                 onClick={handleSaveDraft}
@@ -209,6 +244,16 @@ export default function Compose() {
           />
         </div>
 
+        {/* Viral Tools Section */}
+        {showViralTools && (
+          <div className="flex-shrink-0 px-6 py-4 border-b border-twitter-extra-light space-y-4">
+            <HookGenerator
+              onHookGenerated={handleHookGenerated}
+              onCtaGenerated={handleCtaGenerated}
+            />
+          </div>
+        )}
+
         {/* Thread Composer - Scrollable Area */}
         <div className="flex-1 overflow-hidden">
           <ThreadComposer
@@ -218,8 +263,15 @@ export default function Compose() {
         </div>
       </div>
 
-      {/* Preview Panel */}
-      <PreviewPanel tweets={tweets} />
+      {/* Preview Panel - Enhanced with Viral Insights */}
+      <div className="w-80 border-l border-twitter-extra-light flex flex-col">
+        <PreviewPanel tweets={tweets} />
+        {showViralTools && (
+          <div className="p-4 border-t border-twitter-extra-light">
+            <ViralInsights tweets={tweets} />
+          </div>
+        )}
+      </div>
 
       {/* Schedule Modal */}
       <ScheduleModal
