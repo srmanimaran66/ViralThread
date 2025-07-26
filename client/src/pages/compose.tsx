@@ -47,8 +47,8 @@ export default function Compose() {
   });
 
   const generateThreadMutation = useMutation({
-    mutationFn: async (prompt: string) => {
-      const response = await apiRequest("POST", "/api/threads/generate", { prompt });
+    mutationFn: async ({ prompt, tempApiKey }: { prompt: string; tempApiKey?: string }) => {
+      const response = await apiRequest("POST", "/api/threads/generate", { prompt, tempApiKey });
       return response.json();
     },
     onSuccess: (data) => {
@@ -203,7 +203,7 @@ export default function Compose() {
 
         {/* AI Generation Section */}
         <AiGenerator
-          onGenerate={(prompt) => generateThreadMutation.mutate(prompt)}
+          onGenerate={(prompt, tempApiKey) => generateThreadMutation.mutate({ prompt, tempApiKey })}
           isGenerating={generateThreadMutation.isPending}
         />
 

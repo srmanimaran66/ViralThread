@@ -5,11 +5,15 @@ import { generateThreadSchema, insertThreadSchema, insertTweetSchema, updateThre
 import { generateThreadWithAI } from "./services/openai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Generate thread with AI
+  // Generate thread with AI (with temporary API key override)
   app.post("/api/threads/generate", async (req, res) => {
     try {
-      const { prompt } = generateThreadSchema.parse(req.body);
-      const generatedThread = await generateThreadWithAI(prompt);
+      const { prompt, tempApiKey } = req.body;
+      
+      // Validate prompt
+      const { prompt: validatedPrompt } = generateThreadSchema.parse({ prompt });
+      
+      const generatedThread = await generateThreadWithAI(validatedPrompt, tempApiKey);
       res.json(generatedThread);
     } catch (error) {
       console.error("Generate thread error:", error);
