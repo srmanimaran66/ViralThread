@@ -7,6 +7,10 @@ import PreviewPanel from "@/components/thread/preview-panel";
 import AiGenerator from "@/components/thread/ai-generator";
 import HookGenerator from "@/components/thread/hook-generator";
 import ViralInsights from "@/components/thread/viral-insights";
+import AnalyticsDashboard from "@/components/creator/analytics-dashboard";
+import PromotionTools from "@/components/creator/promotion-tools";
+import ContentCalendar from "@/components/creator/content-calendar";
+import AudienceInsights from "@/components/creator/audience-insights";
 import ScheduleModal from "@/components/modals/schedule-modal";
 import { Button } from "@/components/ui/button";
 import { Save, Clock, Send } from "lucide-react";
@@ -18,6 +22,7 @@ export default function Compose() {
   ]);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [showViralTools, setShowViralTools] = useState(false);
+  const [showCreatorSuite, setShowCreatorSuite] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -190,6 +195,34 @@ export default function Compose() {
     }
   };
 
+  const handlePromotionGenerated = (content: string, type: string) => {
+    if (type === "promotion") {
+      // Replace first tweet with promotion content
+      const updatedTweets = [...tweets];
+      if (updatedTweets[0]) {
+        updatedTweets[0] = {
+          ...updatedTweets[0],
+          content: content,
+          characterCount: content.length
+        };
+        setTweets(updatedTweets);
+      }
+    }
+  };
+
+  const handleContentIdeaSelected = (idea: string) => {
+    // Add idea as prompt for AI generation or as first tweet
+    const updatedTweets = [...tweets];
+    if (updatedTweets[0]) {
+      updatedTweets[0] = {
+        ...updatedTweets[0],
+        content: idea,
+        characterCount: idea.length
+      };
+      setTweets(updatedTweets);
+    }
+  };
+
   return (
     <div className="flex-1 flex overflow-hidden h-full">
       <div className="flex-1 flex flex-col h-full">
@@ -207,6 +240,13 @@ export default function Compose() {
                 className="border-twitter-extra-light text-twitter-gray hover:bg-twitter-background"
               >
                 🔥 Viral Tools
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setShowCreatorSuite(!showCreatorSuite)}
+                className="border-twitter-extra-light text-twitter-gray hover:bg-twitter-background"
+              >
+                🎯 Creator Suite
               </Button>
               <Button
                 variant="outline"
@@ -254,6 +294,16 @@ export default function Compose() {
           </div>
         )}
 
+        {/* Creator Suite Section */}
+        {showCreatorSuite && (
+          <div className="flex-shrink-0 px-6 py-4 border-b border-twitter-extra-light">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <PromotionTools onPromotionGenerated={handlePromotionGenerated} />
+              <ContentCalendar onIdeaSelected={handleContentIdeaSelected} />
+            </div>
+          </div>
+        )}
+
         {/* Thread Composer - Scrollable Area */}
         <div className="flex-1 overflow-hidden">
           <ThreadComposer
@@ -263,14 +313,25 @@ export default function Compose() {
         </div>
       </div>
 
-      {/* Preview Panel - Enhanced with Viral Insights */}
+      {/* Preview Panel - Enhanced with Analytics */}
       <div className="w-80 border-l border-twitter-extra-light flex flex-col">
         <PreviewPanel tweets={tweets} />
-        {showViralTools && (
-          <div className="p-4 border-t border-twitter-extra-light">
-            <ViralInsights tweets={tweets} />
-          </div>
-        )}
+        
+        {/* Analytics Section */}
+        <div className="flex-1 overflow-y-auto">
+          {showViralTools && (
+            <div className="p-4 border-t border-twitter-extra-light">
+              <ViralInsights tweets={tweets} />
+            </div>
+          )}
+          
+          {showCreatorSuite && (
+            <div className="p-4 border-t border-twitter-extra-light space-y-4">
+              <AnalyticsDashboard tweets={tweets} />
+              <AudienceInsights tweets={tweets} />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Schedule Modal */}
