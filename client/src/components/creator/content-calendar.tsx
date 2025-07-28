@@ -53,6 +53,86 @@ const CONTENT_IDEAS: ContentIdea[] = [
     estimatedEngagement: 90,
     bestTime: "Friday 1 PM",
     category: "educational"
+  },
+  {
+    id: "6",
+    topic: "My daily routine that increased productivity by 300%",
+    type: "Personal Thread",
+    estimatedEngagement: 87,
+    bestTime: "Monday 8 AM",
+    category: "personal"
+  },
+  {
+    id: "7",
+    topic: "Thread: 10 Chrome extensions every creator needs",
+    type: "List Thread",
+    estimatedEngagement: 89,
+    bestTime: "Tuesday 1 PM",
+    category: "educational"
+  },
+  {
+    id: "8",
+    topic: "Why I quit my 6-figure job to become a creator",
+    type: "Story Thread",
+    estimatedEngagement: 94,
+    bestTime: "Wednesday 9 AM",
+    category: "inspiration"
+  },
+  {
+    id: "9",
+    topic: "Unpopular opinion: Social media breaks are overrated",
+    type: "Opinion Thread",
+    estimatedEngagement: 86,
+    bestTime: "Thursday 2 PM",
+    category: "thought-leadership"
+  },
+  {
+    id: "10",
+    topic: "7 psychological triggers that make content go viral",
+    type: "Educational Thread",
+    estimatedEngagement: 91,
+    bestTime: "Friday 10 AM",
+    category: "educational"
+  },
+  {
+    id: "11",
+    topic: "My biggest business failure and what it taught me",
+    type: "Lesson Thread",
+    estimatedEngagement: 88,
+    bestTime: "Monday 11 AM",
+    category: "personal"
+  },
+  {
+    id: "12",
+    topic: "The content creation tools I can't live without",
+    type: "Resource Thread",
+    estimatedEngagement: 85,
+    bestTime: "Tuesday 3 PM",
+    category: "educational"
+  },
+  {
+    id: "13",
+    topic: "Here's how I built a $10k/month newsletter",
+    type: "Case Study",
+    estimatedEngagement: 96,
+    bestTime: "Wednesday 10 AM",
+    category: "inspiration"
+  },
+  {
+    id: "14",
+    topic: "Thread: Books that changed my entrepreneurial mindset",
+    type: "Recommendation Thread",
+    estimatedEngagement: 84,
+    bestTime: "Thursday 4 PM",
+    category: "educational"
+  },
+  {
+    id: "15",
+    topic: "Why most creators burn out (and how to avoid it)",
+    type: "Problem-Solution Thread",
+    estimatedEngagement: 89,
+    bestTime: "Friday 2 PM",
+    category: "thought-leadership"
   }
 ];
 
@@ -139,7 +219,7 @@ export default function ContentCalendar({ onIdeaSelected }: ContentCalendarProps
             </Button>
           </div>
 
-          <div className="space-y-3">
+          <div className="max-h-96 overflow-y-auto space-y-3">
             {filteredIdeas.map((idea) => (
               <div
                 key={idea.id}
@@ -166,6 +246,12 @@ export default function ContentCalendar({ onIdeaSelected }: ContentCalendarProps
                 </div>
               </div>
             ))}
+          </div>
+          
+          <div className="mt-4 text-center">
+            <div className="text-sm text-twitter-gray">
+              Showing {filteredIdeas.length} of {CONTENT_IDEAS.length} viral content ideas
+            </div>
           </div>
         </CardContent>
       </Card>
