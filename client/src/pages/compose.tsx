@@ -309,6 +309,7 @@ export default function Compose() {
           <ThreadComposer
             tweets={tweets}
             onTweetsChange={setTweets}
+            isGenerating={generateThreadMutation.isPending}
           />
         </div>
       </div>

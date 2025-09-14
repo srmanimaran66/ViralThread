@@ -15,9 +15,10 @@ interface Tweet {
 interface ThreadComposerProps {
   tweets: Tweet[];
   onTweetsChange: (tweets: Tweet[]) => void;
+  isGenerating?: boolean;
 }
 
-export default function ThreadComposer({ tweets, onTweetsChange }: ThreadComposerProps) {
+export default function ThreadComposer({ tweets, onTweetsChange, isGenerating = false }: ThreadComposerProps) {
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -76,20 +77,33 @@ export default function ThreadComposer({ tweets, onTweetsChange }: ThreadCompose
   const handleDragEnd = (event: any) => {
     const { active, over } = event;
 
-    if (active.id !== over.id) {
-      const oldIndex = tweets.findIndex((tweet) => tweet.id === active.id);
-      const newIndex = tweets.findIndex((tweet) => tweet.id === over.id);
-
-      const reorderedTweets = arrayMove(tweets, oldIndex, newIndex).map(
-        (tweet, index) => ({ ...tweet, position: index })
-      );
-
-      onTweetsChange(reorderedTweets);
+    // Guard against null over (dropping outside sortable area)
+    if (!over || active.id === over.id) {
+      return;
     }
+
+    const oldIndex = tweets.findIndex((tweet) => tweet.id === active.id);
+    const newIndex = tweets.findIndex((tweet) => tweet.id === over.id);
+
+    const reorderedTweets = arrayMove(tweets, oldIndex, newIndex).map(
+      (tweet, index) => ({ ...tweet, position: index })
+    );
+
+    onTweetsChange(reorderedTweets);
   };
 
   return (
-    <div className="h-full overflow-y-auto px-6 py-6">
+    <div className="h-full overflow-y-auto px-6 py-6 relative">
+      {/* Processing overlay */}
+      {isGenerating && (
+        <div className="absolute inset-0 bg-white bg-opacity-80 backdrop-blur-sm z-10 flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-8 h-8 border-2 border-twitter-blue border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p className="text-twitter-gray font-medium">Generating your thread...</p>
+            <p className="text-sm text-twitter-gray mt-1">This may take a few seconds</p>
+          </div>
+        </div>
+      )}
       <div className="max-w-2xl mx-auto space-y-4">
         <DndContext
           sensors={sensors}
@@ -114,9 +128,10 @@ export default function ThreadComposer({ tweets, onTweetsChange }: ThreadCompose
         <Button
           onClick={addTweet}
           variant="outline"
-          className="w-full border-2 border-dashed border-twitter-extra-light hover:border-twitter-blue hover:bg-twitter-background text-twitter-gray hover:text-twitter-blue transition-colors h-16"
+          className="w-full border-2 border-dashed border-twitter-blue hover:border-twitter-blue hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 text-twitter-blue hover:text-twitter-blue transition-all duration-200 h-16 text-base font-medium shadow-sm hover:shadow-md group"
+          data-testid="button-add-tweet"
         >
-          <Plus className="w-5 h-5 mr-2" />
+          <Plus className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
           Add another tweet
         </Button>
       </div>

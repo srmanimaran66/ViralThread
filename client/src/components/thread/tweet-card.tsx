@@ -132,7 +132,7 @@ export default function TweetCard({
               onUpdate(e.target.value);
               adjustTextareaHeight();
             }}
-            placeholder={index === 0 ? "What's happening?" : "Continue your thread..."}
+            placeholder={index === 0 ? "Start your thread with a compelling hook that grabs attention..." : "Continue your thread with the next point or idea..."}
             className="w-full min-h-[80px] resize-none border-none outline-none text-twitter-dark text-lg leading-relaxed p-0 focus:ring-0 focus:border-none"
             maxLength={280}
             style={{ overflow: "hidden" }}
@@ -149,10 +149,13 @@ export default function TweetCard({
                 <Smile className="w-4 h-4" />
               </Button>
             </div>
-            <div className="flex items-center space-x-2">
-              <span className={`text-sm ${getCharacterColor()}`}>
-                {tweet.characterCount}
-              </span>
+            <div className="flex items-center space-x-3">
+              <div className="text-sm">
+                <span className={`font-medium ${getCharacterColor()}`}>
+                  {280 - tweet.characterCount}
+                </span>
+                <span className="text-twitter-gray ml-1">left</span>
+              </div>
               <div className="w-8 h-8 flex items-center justify-center">
                 <svg className="w-6 h-6 transform -rotate-90">
                   <circle
