@@ -94,13 +94,31 @@ export default function ThreadComposer({ tweets, onTweetsChange, isGenerating = 
 
   return (
     <div className="h-full overflow-y-auto px-6 py-6 relative">
-      {/* Processing overlay */}
+      {/* Enhanced AI Generation Loading Overlay */}
       {isGenerating && (
-        <div className="absolute inset-0 bg-white bg-opacity-80 backdrop-blur-sm z-10 flex items-center justify-center">
-          <div className="text-center">
-            <div className="w-8 h-8 border-2 border-twitter-blue border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-            <p className="text-twitter-gray font-medium">Generating your thread...</p>
-            <p className="text-sm text-twitter-gray mt-1">This may take a few seconds</p>
+        <div className="absolute inset-0 bg-white bg-opacity-95 backdrop-blur-sm z-10 flex items-center justify-center">
+          <div className="text-center max-w-md mx-auto px-6">
+            <div className="relative mb-6">
+              {/* Main spinner */}
+              <div className="w-16 h-16 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto"></div>
+              {/* Inner glow effect */}
+              <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-purple-400 rounded-full animate-spin mx-auto opacity-60" style={{ animationDuration: '0.8s' }}></div>
+            </div>
+            
+            <div className="space-y-3">
+              <h3 className="text-lg font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                ✨ AI is crafting your thread
+              </h3>
+              <div className="space-y-2">
+                <p className="text-gray-600 font-medium">Analyzing your prompt...</p>
+                <div className="flex justify-center space-x-1">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-purple-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                </div>
+                <p className="text-sm text-gray-500">This usually takes 10-30 seconds</p>
+              </div>
+            </div>
           </div>
         </div>
       )}

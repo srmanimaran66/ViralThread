@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -13,7 +13,7 @@ import ContentCalendar from "@/components/creator/content-calendar";
 import AudienceInsights from "@/components/creator/audience-insights";
 import ScheduleModal from "@/components/modals/schedule-modal";
 import { Button } from "@/components/ui/button";
-import { Save, Clock, Send } from "lucide-react";
+import { Save, Clock, Send, Check, Loader2 } from "lucide-react";
 import type { ThreadWithTweets, InsertThread, InsertTweet } from "@shared/schema";
 
 export default function Compose() {
@@ -24,8 +24,14 @@ export default function Compose() {
   const [showViralTools, setShowViralTools] = useState(false);
   const [showCreatorSuite, setShowCreatorSuite] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(true);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [lastSavedThreadId, setLastSavedThreadId] = useState<string | null>(null);
+  const [isAutoSaving, setIsAutoSaving] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastAutoSaveRef = useRef<string>('');
+  const saveInProgressRef = useRef<boolean>(false);
 
   const createThreadMutation = useMutation({
     mutationFn: async (threadData: InsertThread) => {
@@ -82,33 +88,166 @@ export default function Compose() {
     },
   });
 
+  // Manual save draft function
   const handleSaveDraft = async () => {
+    if (saveInProgressRef.current) return;
+    
     try {
-      const threadData: InsertThread = {
-        userId: "default-user",
-        title: tweets[0]?.content.slice(0, 50) || "Untitled Thread",
-        status: "draft",
-        scheduledAt: null,
-        publishedAt: null,
-      };
-
-      const thread = await createThreadMutation.mutateAsync(threadData);
-
-      // Save tweets
-      for (const tweet of tweets) {
-        if (tweet.content.trim()) {
-          await createTweetMutation.mutateAsync({
-            threadId: thread.id,
-            content: tweet.content,
-            position: tweet.position,
-            characterCount: tweet.characterCount,
-          });
-        }
+      saveInProgressRef.current = true;
+      setAutoSaveStatus('saving');
+      
+      await performSave(false);
+      
+      // Update lastAutoSaveRef to prevent redundant auto-save
+      const currentContent = JSON.stringify(tweets.map(t => ({ content: t.content, position: t.position })));
+      lastAutoSaveRef.current = currentContent;
+      
+      // Clear any pending auto-save
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+        autoSaveTimeoutRef.current = null;
       }
+      
+      setAutoSaveStatus('saved');
+      setTimeout(() => setAutoSaveStatus('idle'), 2000);
     } catch (error) {
       console.error("Error saving draft:", error);
+      setAutoSaveStatus('error');
+      toast({
+        title: "Error",
+        description: "Failed to save draft",
+        variant: "destructive",
+      });
+      setTimeout(() => setAutoSaveStatus('idle'), 3000);
+    } finally {
+      saveInProgressRef.current = false;
     }
   };
+
+  // Auto-save function (silent, no toasts)
+  const performAutoSave = async () => {
+    if (saveInProgressRef.current) return;
+    
+    try {
+      saveInProgressRef.current = true;
+      setAutoSaveStatus('saving');
+      
+      await performSave(true);
+      
+      setAutoSaveStatus('saved');
+      setTimeout(() => setAutoSaveStatus('idle'), 1000);
+    } catch (error) {
+      console.error("Auto-save error:", error);
+      setAutoSaveStatus('error');
+      setTimeout(() => setAutoSaveStatus('idle'), 2000);
+    } finally {
+      saveInProgressRef.current = false;
+    }
+  };
+
+  // Core save logic - updates existing thread or creates new one
+  const performSave = async (isAutoSave: boolean) => {
+    const threadData = {
+      userId: "default-user",
+      title: tweets[0]?.content.slice(0, 50) || "Untitled Thread",
+      status: "draft" as const,
+      scheduledAt: null,
+      publishedAt: null,
+    };
+
+    let threadId = lastSavedThreadId;
+
+    if (threadId) {
+      // Update existing thread
+      const response = await apiRequest("PATCH", `/api/threads/${threadId}`, {
+        title: threadData.title,
+        status: threadData.status,
+      });
+      if (!response.ok) {
+        throw new Error("Failed to update thread");
+      }
+    } else {
+      // Create new thread
+      const response = await apiRequest("POST", "/api/threads", threadData);
+      if (!response.ok) {
+        throw new Error("Failed to create thread");
+      }
+      const thread = await response.json();
+      threadId = thread.id;
+      setLastSavedThreadId(threadId);
+    }
+
+    // Use atomic tweet replacement endpoint
+    if (threadId) {
+      const tweetsToSave = tweets
+        .filter(tweet => tweet.content.trim())
+        .map(tweet => ({
+          content: tweet.content,
+          position: tweet.position,
+          characterCount: tweet.characterCount,
+        }));
+
+      const response = await apiRequest("PUT", `/api/threads/${threadId}/tweets`, {
+        tweets: tweetsToSave
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to save tweets");
+      }
+    }
+
+    // Update query cache
+    queryClient.invalidateQueries({ queryKey: ["/api/threads"] });
+    
+    // Show success toast only for manual saves
+    if (!isAutoSave) {
+      toast({
+        title: "Success",
+        description: "Thread saved successfully",
+      });
+    }
+  };
+
+  // Auto-save effect with debouncing
+  useEffect(() => {
+    const hasContent = tweets.some(tweet => tweet.content.trim());
+    const currentContent = JSON.stringify(tweets.map(t => ({ content: t.content, position: t.position })));
+    
+    // Only auto-save if there's content and it's different from last save
+    if (hasContent && currentContent !== lastAutoSaveRef.current) {
+      // Clear existing timeout
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+
+      // Set new timeout for auto-save (3 seconds after user stops typing)
+      autoSaveTimeoutRef.current = setTimeout(async () => {
+        try {
+          await performAutoSave(); // Silent auto-save
+          // Only update lastAutoSaveRef after successful save
+          lastAutoSaveRef.current = currentContent;
+        } catch (error) {
+          console.error("Auto-save failed:", error);
+          // Don't update lastAutoSaveRef so it will retry on next change
+        }
+      }, 3000);
+    }
+
+    return () => {
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+    };
+  }, [tweets]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleSchedule = async (scheduledAt: Date) => {
     try {
@@ -277,7 +416,21 @@ export default function Compose() {
                   <span className="font-bold text-lg">🧵</span>
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">ThreadCraft</h2>
+                  <div className="flex items-center space-x-2">
+                    <h2 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">ThreadCraft</h2>
+                    {autoSaveStatus === 'saving' && (
+                      <div className="flex items-center space-x-1 text-xs text-gray-500">
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Auto-saving...</span>
+                      </div>
+                    )}
+                    {autoSaveStatus === 'saved' && (
+                      <div className="flex items-center space-x-1 text-xs text-green-600">
+                        <Check className="w-3 h-3" />
+                        <span>Saved</span>
+                      </div>
+                    )}
+                  </div>
                   <p className="text-twitter-gray">Create viral Twitter threads with AI assistance</p>
                 </div>
               </div>
@@ -300,11 +453,18 @@ export default function Compose() {
               <Button
                 variant="ghost"
                 onClick={handleSaveDraft}
-                disabled={createThreadMutation.isPending}
+                disabled={saveInProgressRef.current || autoSaveStatus === 'saving'}
                 className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-sm"
+                data-testid="button-save-draft"
               >
-                <Save className="w-4 h-4 mr-2" />
-                Save Draft
+                {autoSaveStatus === 'saving' ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : autoSaveStatus === 'saved' ? (
+                  <Check className="w-4 h-4 mr-2 text-green-600" />
+                ) : (
+                  <Save className="w-4 h-4 mr-2" />
+                )}
+                {autoSaveStatus === 'saving' ? 'Saving...' : autoSaveStatus === 'saved' ? 'Saved!' : 'Save Draft'}
               </Button>
               <Button
                 variant="outline"

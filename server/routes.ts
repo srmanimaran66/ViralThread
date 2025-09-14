@@ -117,6 +117,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get tweets by thread ID
+  app.get("/api/tweets", async (req, res) => {
+    try {
+      const { threadId } = req.query;
+      if (!threadId || typeof threadId !== 'string') {
+        return res.status(400).json({ message: "threadId query parameter is required" });
+      }
+      
+      const tweets = await storage.getTweetsByThreadId(threadId);
+      res.json(tweets);
+    } catch (error) {
+      console.error("Get tweets error:", error);
+      res.status(500).json({ message: "Failed to fetch tweets" });
+    }
+  });
+
   // Create tweet
   app.post("/api/tweets", async (req, res) => {
     try {
@@ -157,6 +173,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Delete tweet error:", error);
       res.status(500).json({ message: "Failed to delete tweet" });
+    }
+  });
+
+  // Replace all tweets for a thread (atomic operation)
+  app.put("/api/threads/:id/tweets", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { tweets } = req.body;
+      
+      if (!Array.isArray(tweets)) {
+        return res.status(400).json({ message: "tweets must be an array" });
+      }
+
+      // Get existing tweets to delete them
+      const existingTweets = await storage.getTweetsByThreadId(id);
+      
+      // Delete all existing tweets
+      for (const tweet of existingTweets) {
+        await storage.deleteTweet(tweet.id);
+      }
+      
+      // Create new tweets
+      const createdTweets = [];
+      for (const tweetData of tweets) {
+        if (tweetData.content && tweetData.content.trim()) {
+          const validatedTweet = insertTweetSchema.parse({
+            ...tweetData,
+            threadId: id
+          });
+          const createdTweet = await storage.createTweet(validatedTweet);
+          createdTweets.push(createdTweet);
+        }
+      }
+      
+      res.json({ message: "Tweets replaced successfully", tweets: createdTweets });
+    } catch (error) {
+      console.error("Replace tweets error:", error);
+      res.status(500).json({ message: "Failed to replace tweets" });
     }
   });
 
