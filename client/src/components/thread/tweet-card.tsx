@@ -81,12 +81,20 @@ export default function TweetCard({
       className="bg-white border border-twitter-extra-light rounded-xl p-4 hover:shadow-md transition-shadow"
     >
       <div className="flex items-start space-x-3">
-        <div className="flex flex-col items-center">
-          <div className="w-6 h-6 bg-twitter-blue text-white rounded-full flex items-center justify-center text-xs font-medium">
+        {/* Drag Handle */}
+        <div 
+          className="flex flex-col items-center group cursor-move hover:bg-gray-100 rounded-lg p-1 transition-colors"
+          {...attributes}
+          {...listeners}
+        >
+          <div className="w-6 h-6 bg-twitter-blue text-white rounded-full flex items-center justify-center text-xs font-medium group-hover:bg-blue-600 transition-colors">
             {index + 1}
           </div>
+          <div className="mt-1 text-gray-400 group-hover:text-gray-600 transition-colors">
+            <GripVertical className="w-3 h-3" />
+          </div>
           {index < totalTweets - 1 && (
-            <div className="w-0.5 h-8 bg-twitter-extra-light mt-2"></div>
+            <div className="w-0.5 h-6 bg-twitter-extra-light mt-1"></div>
           )}
         </div>
         <div className="flex-1">
@@ -102,17 +110,9 @@ export default function TweetCard({
                 variant="ghost"
                 onClick={onDuplicate}
                 className="text-twitter-gray hover:text-twitter-blue h-8 w-8 p-0"
+                data-testid="button-duplicate-tweet"
               >
                 <Copy className="w-4 h-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-twitter-gray hover:text-twitter-blue h-8 w-8 p-0 cursor-move"
-                {...attributes}
-                {...listeners}
-              >
-                <GripVertical className="w-4 h-4" />
               </Button>
               <Button
                 size="sm"
@@ -120,6 +120,7 @@ export default function TweetCard({
                 onClick={onDelete}
                 disabled={totalTweets <= 1}
                 className="text-twitter-gray hover:text-red-500 h-8 w-8 p-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                data-testid="button-delete-tweet"
               >
                 <Trash2 className="w-4 h-4" />
               </Button>

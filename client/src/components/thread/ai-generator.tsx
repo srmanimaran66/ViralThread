@@ -96,7 +96,7 @@ export default function AiGenerator({ onGenerate, isGenerating }: AiGeneratorPro
             <Button
               type="submit"
               disabled={!prompt.trim() || isGenerating}
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold px-6 py-3 h-auto shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-0 text-base"
+              className="relative bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold px-6 py-3 h-auto shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-0 text-base overflow-hidden group motion-safe:animate-pulse-glow"
               data-testid="button-generate-ai"
             >
               {isGenerating ? (

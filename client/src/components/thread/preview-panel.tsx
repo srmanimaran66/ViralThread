@@ -28,6 +28,55 @@ export default function PreviewPanel({ tweets }: PreviewPanelProps) {
 
   const estimatedReadTime = Math.max(1, Math.round(averageCharacters * tweets.length / 5)); // Rough estimate
 
+  // Thread length recommendations based on viral thread best practices
+  const getThreadLengthRecommendation = () => {
+    const tweetCount = tweets.length;
+    
+    if (tweetCount <= 1) {
+      return {
+        status: "start",
+        message: "Add more tweets to create a thread",
+        color: "text-gray-500",
+        bgColor: "bg-gray-50",
+        icon: "🧵"
+      };
+    } else if (tweetCount >= 2 && tweetCount <= 5) {
+      return {
+        status: "good",
+        message: "Perfect length for quick insights",
+        color: "text-green-600",
+        bgColor: "bg-green-50",
+        icon: "✅"
+      };
+    } else if (tweetCount >= 6 && tweetCount <= 10) {
+      return {
+        status: "optimal",
+        message: "Optimal for viral engagement",
+        color: "text-blue-600",
+        bgColor: "bg-blue-50",
+        icon: "🚀"
+      };
+    } else if (tweetCount >= 11 && tweetCount <= 15) {
+      return {
+        status: "detailed",
+        message: "Great for detailed explanations",
+        color: "text-purple-600",
+        bgColor: "bg-purple-50",
+        icon: "📚"
+      };
+    } else {
+      return {
+        status: "long",
+        message: "Consider breaking into multiple threads",
+        color: "text-amber-600",
+        bgColor: "bg-amber-50",
+        icon: "⚠️"
+      };
+    }
+  };
+
+  const lengthRecommendation = getThreadLengthRecommendation();
+
   return (
     <div className="w-80 border-l border-twitter-extra-light bg-twitter-background bg-opacity-30 flex-shrink-0">
       <div className="p-6">
@@ -158,6 +207,19 @@ export default function PreviewPanel({ tweets }: PreviewPanelProps) {
             <div className="flex justify-between">
               <span className="text-twitter-gray">Est. read time:</span>
               <span className="font-medium text-twitter-dark">{estimatedReadTime}s</span>
+            </div>
+            
+            {/* Thread length recommendation */}
+            <div className={`${lengthRecommendation.bgColor} rounded-lg p-3 mt-3 border-l-4 border-l-blue-400`}>
+              <div className="flex items-center space-x-2">
+                <span className="text-lg">{lengthRecommendation.icon}</span>
+                <div>
+                  <div className="text-xs font-medium text-gray-700">Length Recommendation</div>
+                  <div className={`text-xs ${lengthRecommendation.color} font-medium`}>
+                    {lengthRecommendation.message}
+                  </div>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>

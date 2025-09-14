@@ -110,4 +110,33 @@
   .hover\:border-twitter-blue:hover {
     border-color: var(--twitter-blue);
   }
+
+  /* Custom animations for enhanced UX */
+  .animate-pulse-glow {
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4);
+    }
+    50% {
+      box-shadow: 0 0 0 8px rgba(168, 85, 247, 0);
+    }
+  }
+
+  /* Shimmer effect for buttons */
+  .animate-shimmer {
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
 }

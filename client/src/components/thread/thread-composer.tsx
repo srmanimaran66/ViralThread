@@ -157,6 +157,18 @@ export default function ThreadComposer({ tweets, onTweetsChange, isGenerating = 
           <Plus className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
           Add another tweet
         </Button>
+
+        {/* Floating Action Button - Hidden during AI generation */}
+        {!isGenerating && (
+          <Button
+            onClick={addTweet}
+            className="fixed bottom-8 right-8 w-14 h-14 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transform hover:scale-110 transition-all duration-200 z-40 border-0 group"
+            data-testid="button-add-tweet-fab"
+            aria-label="Add another tweet"
+          >
+            <Plus className="w-6 h-6 group-hover:scale-110 transition-transform" />
+          </Button>
+        )}
       </div>
     </div>
   );
