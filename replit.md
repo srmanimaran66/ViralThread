@@ -1,4 +1,4 @@
-# Twitter Thread Composer App
+# ThreadCraft - AI-Powered Twitter Thread Creator
 
 ## Overview
 

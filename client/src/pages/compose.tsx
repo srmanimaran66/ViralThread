@@ -23,6 +23,7 @@ export default function Compose() {
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [showViralTools, setShowViralTools] = useState(false);
   const [showCreatorSuite, setShowCreatorSuite] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(true);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -223,6 +224,47 @@ export default function Compose() {
     }
   };
 
+  const handleLoadDemoThread = () => {
+    const demoTweets = [
+      {
+        id: "demo-1",
+        content: "🚀 5 game-changing productivity tips that transformed my work life:",
+        position: 0,
+        characterCount: 71
+      },
+      {
+        id: "demo-2", 
+        content: "1/ Time blocking: Instead of a to-do list, I schedule specific time blocks for each task. This prevents overcommitting and creates realistic expectations. 📅",
+        position: 1,
+        characterCount: 170
+      },
+      {
+        id: "demo-3",
+        content: "2/ The 2-minute rule: If something takes less than 2 minutes, do it immediately. Don't add it to your task list. This keeps small tasks from piling up. ⚡",
+        position: 2,
+        characterCount: 174
+      },
+      {
+        id: "demo-4",
+        content: "3/ Batch similar tasks: Reply to all emails at once, make all phone calls in one block. Context switching kills productivity. Group similar work together. 🎯",
+        position: 3,
+        characterCount: 179
+      },
+      {
+        id: "demo-5",
+        content: "What's your favorite productivity hack? Share it below! 👇\n\nP.S. If this was helpful, follow @threadcraft for more productivity tips! 🧵✨",
+        position: 4,
+        characterCount: 154
+      }
+    ];
+    setTweets(demoTweets);
+    setShowOnboarding(false);
+    toast({
+      title: "Demo thread loaded!",
+      description: "Try editing the tweets or generating new ones with AI",
+    });
+  };
+
   return (
     <div className="flex-1 flex overflow-hidden h-full">
       <div className="flex-1 flex flex-col h-full">
@@ -230,36 +272,44 @@ export default function Compose() {
         <div className="border-b border-twitter-extra-light px-6 py-4 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold text-twitter-dark">Compose Thread</h2>
-              <p className="text-twitter-gray">Create viral Twitter threads with AI assistance</p>
+              <div className="flex items-center space-x-3">
+                <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg p-2">
+                  <span className="font-bold text-lg">🧵</span>
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">ThreadCraft</h2>
+                  <p className="text-twitter-gray">Create viral Twitter threads with AI assistance</p>
+                </div>
+              </div>
             </div>
             <div className="flex items-center space-x-3">
               <Button
-                variant="outline"
+                variant="ghost"
                 onClick={() => setShowViralTools(!showViralTools)}
-                className="border-twitter-extra-light text-twitter-gray hover:bg-twitter-background"
+                className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-sm"
               >
                 🔥 Viral Tools
               </Button>
               <Button
-                variant="outline"
+                variant="ghost"
                 onClick={() => setShowCreatorSuite(!showCreatorSuite)}
-                className="border-twitter-extra-light text-twitter-gray hover:bg-twitter-background"
+                className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-sm"
               >
                 🎯 Creator Suite
               </Button>
               <Button
-                variant="outline"
+                variant="ghost"
                 onClick={handleSaveDraft}
                 disabled={createThreadMutation.isPending}
-                className="border-twitter-extra-light text-twitter-gray hover:bg-twitter-background"
+                className="text-gray-500 hover:text-gray-700 hover:bg-gray-50 text-sm"
               >
                 <Save className="w-4 h-4 mr-2" />
                 Save Draft
               </Button>
               <Button
+                variant="outline"
                 onClick={() => setIsScheduleModalOpen(true)}
-                className="bg-twitter-blue hover:bg-blue-600 text-white"
+                className="border-gray-300 text-gray-600 hover:bg-gray-50 text-sm"
               >
                 <Clock className="w-4 h-4 mr-2" />
                 Schedule
@@ -267,14 +317,45 @@ export default function Compose() {
               <Button
                 onClick={handlePublishNow}
                 disabled={createThreadMutation.isPending}
-                className="bg-twitter-blue hover:bg-blue-600 text-white font-medium"
+                className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-bold px-6 py-3 h-auto shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-0 text-base"
+                data-testid="button-publish-now"
               >
-                <Send className="w-4 h-4 mr-2" />
-                Publish Now
+                <Send className="w-5 h-5 mr-2" />
+                🚀 Publish Now
               </Button>
             </div>
           </div>
         </div>
+
+        {/* Onboarding Section */}
+        {showOnboarding && (
+          <div className="flex-shrink-0 bg-gradient-to-r from-blue-50 to-purple-50 border-b border-blue-200 px-6 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-1">👋 Welcome to ThreadCraft!</h3>
+                <p className="text-gray-600 text-sm">Create viral Twitter threads with AI assistance. Start with our demo or generate your own.</p>
+              </div>
+              <div className="flex items-center space-x-3">
+                <Button
+                  onClick={handleLoadDemoThread}
+                  variant="outline"
+                  className="bg-white hover:bg-blue-50 border-blue-300 text-blue-700 font-medium"
+                  data-testid="button-demo-thread"
+                >
+                  📝 Try Demo Thread
+                </Button>
+                <Button
+                  onClick={() => setShowOnboarding(false)}
+                  variant="ghost"
+                  size="sm"
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  ✕
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* AI Generation Section */}
         <div className="flex-shrink-0">

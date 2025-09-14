@@ -105,6 +105,29 @@ export default function ThreadComposer({ tweets, onTweetsChange, isGenerating = 
         </div>
       )}
       <div className="max-w-2xl mx-auto space-y-4">
+        {tweets.length === 1 && tweets[0].content === "" ? (
+          // Empty state when no content
+          <div className="text-center py-12 px-6">
+            <div className="bg-gradient-to-r from-blue-100 to-purple-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
+              <span className="text-3xl">🧵</span>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-800 mb-2">Ready to craft your thread?</h3>
+            <p className="text-gray-600 mb-4 max-w-md mx-auto">
+              Start typing your first tweet below, try our demo thread, or use AI to generate content from your ideas.
+            </p>
+            <div className="flex flex-col space-y-2 text-sm text-gray-500">
+              <div className="flex items-center justify-center space-x-2">
+                <span>💡</span>
+                <span>Try the "Templates" button for inspiration</span>
+              </div>
+              <div className="flex items-center justify-center space-x-2">
+                <span>✨</span>
+                <span>Use AI to generate threads automatically</span>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
