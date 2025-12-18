@@ -1,10 +1,23 @@
 import OpenAI from "openai";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-// Workaround for Replit environment caching - reinitialize OpenAI client each time
-function createOpenAIClient(tempApiKey?: string): OpenAI {
-  const apiKey = tempApiKey || process.env.OPENAI_API_KEY;
+// Get API key with multiple fallback methods to handle Replit caching
+function getApiKey(tempApiKey?: string): string | undefined {
+  // First priority: temp key passed directly
+  if (tempApiKey) {
+    return tempApiKey;
+  }
   
+  // Second priority: fresh read from environment
+  const envKey = process.env.OPENAI_API_KEY;
+  if (envKey) {
+    return envKey;
+  }
+  
+  return undefined;
+}
+
+function createOpenAIClient(apiKey: string): OpenAI {
   // Log the first few characters for debugging (never log full key)
   console.log(`OpenAI client init with key: ${apiKey?.substring(0, 10)}...`);
   
@@ -22,7 +35,7 @@ export interface GeneratedThread {
 
 export async function generateThreadWithAI(prompt: string, tempApiKey?: string): Promise<GeneratedThread> {
   try {
-    const apiKey = tempApiKey || process.env.OPENAI_API_KEY;
+    const apiKey = getApiKey(tempApiKey);
     
     if (!apiKey) {
       throw new Error("OpenAI API key is not configured. Please add your OPENAI_API_KEY to the environment variables.");
@@ -33,7 +46,7 @@ export async function generateThreadWithAI(prompt: string, tempApiKey?: string):
     }
 
     // Create fresh client instance to avoid caching issues
-    const openai = createOpenAIClient(tempApiKey);
+    const openai = createOpenAIClient(apiKey);
     
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
